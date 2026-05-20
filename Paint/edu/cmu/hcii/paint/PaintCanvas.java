@@ -31,7 +31,7 @@ public class PaintCanvas extends JPanel {
         
         Rectangle clipBounds = g.getClipBounds();
         g.setColor(Color.white);
-        g.fillRect((int)clipBounds.getX(), (int)clipBounds.getX(), 
+        g.fillRect((int)clipBounds.getX(), (int)clipBounds.getY(),
                     (int)clipBounds.getWidth(), (int)clipBounds.getHeight());
         
         Iterator paintObjectIterator = paintObjects.iterator();
@@ -72,11 +72,21 @@ public class PaintCanvas extends JPanel {
     }
     
     public void addPaintObject(PaintObject newObject) {
-        
+
         history.addElement(new Vector(paintObjects));
         paintObjects.addElement(newObject);
+
+        Rectangle bounds = newObject.getBoundingBox();
+        Dimension preferred = getPreferredSize();
+        int newWidth = Math.max(preferred.width, bounds.x + bounds.width + 20);
+        int newHeight = Math.max(preferred.height, bounds.y + bounds.height + 20);
+        if (newWidth != preferred.width || newHeight != preferred.height) {
+            setPreferredSize(new Dimension(newWidth, newHeight));
+            revalidate();
+        }
+
         repaint();
-        
+
     }
     
     public void clear() {
@@ -87,11 +97,12 @@ public class PaintCanvas extends JPanel {
 
     }
 
-    public void undo() { 
-        
+    public void undo() {
+
         paintObjects = (Vector)history.lastElement();
         history.removeElement(history.lastElement());
-        
+        repaint();
+
     }
 
 
